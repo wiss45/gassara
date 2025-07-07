@@ -8,11 +8,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+
 import java.util.List;
 
-import static org.springframework.http.MediaType.IMAGE_JPEG_VALUE;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -69,11 +68,6 @@ public class FamilleController {
         }
     }
 
-    @GetMapping("/byNom/{nom}")
-    public Famille getFamilleByNom(@PathVariable String nom ) {
-        Famille famille = familleService.getFamilleByNom(nom);
-        return famille;
-    }
 
     @PutMapping(value = "/{id}", consumes = "multipart/form-data")
     public ResponseEntity<Famille> updateFamille(

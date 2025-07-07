@@ -2,24 +2,18 @@ package com.sip.xsupply.parametrageArticle.constructeur;
 
 
 import com.sip.xsupply.file.FileStorageService;
-import com.sip.xsupply.parametrageArticle.famille.Famille;
+
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.util.UriUtils;
+
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.Arrays;
+
 import java.util.List;
 
-import static org.hibernate.sql.ast.SqlTreeCreationLogger.LOGGER;
-import static org.springframework.http.MediaType.*;
+
 
 @Service
 @RequiredArgsConstructor
@@ -65,18 +59,6 @@ public class ConstructeurService {
         }
     }
 
-
-
-
-
-    public Constructeur getConstructeurByNom(String nom) {
-        return constructeurRepository.findByNom(nom);
-
-    }
-
-//    public List<Constructeur> getConstructeursByReference(String reference) {
-//        return this.constructeurRepository.findByReference(reference);
-//    }
 
 
     public Constructeur updateConstructeur(Long id,

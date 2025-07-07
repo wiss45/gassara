@@ -2,7 +2,7 @@ package com.sip.xsupply.parametrageArticle.marque;
 
 
 import com.sip.xsupply.file.FileStorageService;
-import com.sip.xsupply.parametrageArticle.famille.Famille;
+
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 
@@ -56,9 +56,6 @@ public class MarqueService {
     }
 
 
-    public Marque getMarqueByNom(String nom) {
-        return marqueRepository.findByNom(nom);
-    }
 
     public Marque updateMarque(Long id,
                                  Marque updatedMarque,

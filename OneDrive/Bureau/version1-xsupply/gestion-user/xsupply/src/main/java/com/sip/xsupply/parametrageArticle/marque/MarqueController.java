@@ -68,11 +68,7 @@ public class MarqueController {
         }
     }
 
-    @GetMapping("/byNom/{nom}")
-    public Marque getMarqueByNom(@PathVariable String nom) {
-        Marque marque = marqueService.getMarqueByNom(nom);
-        return marque;
-    }
+
 
 
     @PutMapping(value = "/{id}", consumes = "multipart/form-data")

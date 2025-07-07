@@ -9,5 +9,5 @@ import java.util.List;
 
 
 public interface ConstructeurRepository extends JpaRepository<Constructeur,Long> {
-    Constructeur findByNom(String nom);
+
 }

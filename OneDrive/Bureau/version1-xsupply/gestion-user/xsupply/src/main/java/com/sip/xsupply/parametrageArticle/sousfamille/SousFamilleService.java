@@ -2,32 +2,26 @@ package com.sip.xsupply.parametrageArticle.sousfamille;
 
 
 import com.sip.xsupply.file.FileStorageService;
+
 import com.sip.xsupply.parametrageArticle.famille.Famille;
+import com.sip.xsupply.parametrageArticle.famille.FamilleRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import org.springframework.web.util.UriUtils;
+
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
 
-import static org.hibernate.sql.ast.SqlTreeCreationLogger.LOGGER;
-import static org.springframework.http.MediaType.*;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class SousFamilleService {
 
     private final FileStorageService fileStorageService;
+    private final FamilleRepository familleRepository;
 
 
     private static final String LOGO_FOLDER = "SousFamilleImages";
@@ -39,7 +33,13 @@ public class SousFamilleService {
         return fileStorageService.saveFile(LOGO_FOLDER, LOGO_URL_PATH, file);
     }
 
-    public SousFamille saveSousFamille(SousFamille sousfamille, MultipartFile file) throws IOException {
+    public SousFamille saveSousFamille(SousFamille sousfamille, MultipartFile file, Long idFamille) throws IOException {
+
+        Famille familleManaged = familleRepository.findById(idFamille)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Famille non trouvée, id = " + idFamille));
+
+        sousfamille.setFamille(familleManaged);
         if (file != null && !file.isEmpty()) {
             String imageUrl = saveSousFamilleLogo(file);
             sousfamille.setImage(imageUrl);
@@ -64,14 +64,7 @@ public class SousFamilleService {
             throw new EntityNotFoundException("SousFamille not found with id: " + id);
         }
     }
-    public List<SousFamille> getSousFamillesByFamilleId(Long idFamille) {
-        return sousfamilleRepository.findByFamilleId(idFamille);
-    }
 
-
-    public SousFamille getSousFamilleByNom(String nom) {
-        return sousfamilleRepository.findByNom(nom);
-    }
 
 
 
@@ -83,7 +76,7 @@ public class SousFamilleService {
                 .orElseThrow(() -> new EntityNotFoundException("Sous Famille non trouvée avec l'ID: " + id));
 
 
-        if (updatedSousFamille.getNom()        != null) existing.setNom(updatedSousFamille.getNom());
+        if (updatedSousFamille.getNom() != null) existing.setNom(updatedSousFamille.getNom());
 
         if (file != null && !file.isEmpty()) {
             String imageUrl = saveSousFamilleLogo(file);

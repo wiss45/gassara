@@ -57,9 +57,7 @@ public class FamilleService {
         }
     }
 
-    public Famille getFamilleByNom(String nom) {
-        return familleRepository.findByNom(nom);
-    }
+
 
 
     public Famille updateFamille(Long id,

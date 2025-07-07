@@ -2,8 +2,8 @@ package com.sip.xsupply.parametrageArticle.sousfamille;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.sip.xsupply.parametrageArticle.famille.Famille;
-import com.sip.xsupply.parametrageArticle.famille.FamilleService;
+
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -11,11 +11,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Paths;
+
 import java.util.List;
 
-import static org.springframework.http.MediaType.IMAGE_JPEG_VALUE;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,9 +24,9 @@ public class SousFamilleController {
     private final ObjectMapper objectMapper;
 
     private final SousFamilleService sousFamilleService;
-    private final FamilleService familleService;
 
-    @GetMapping("")
+
+    @GetMapping("/")
     public List<SousFamille> getAllSousFamilles() {
         return sousFamilleService.getAllSousFamille();
     }
@@ -40,6 +38,29 @@ public class SousFamilleController {
             return new ResponseEntity<>(sousFamille, HttpStatus.OK);
         }
         return new ResponseEntity<>("This SousFamille doesn't exist", HttpStatus.NOT_FOUND);
+    }
+
+    @PostMapping(value = "/", consumes = "multipart/form-data")
+    public ResponseEntity<Long> createSousFamille(
+            @RequestPart("sousfamilleData") String sousfamilleData,
+            @RequestPart(name = "file", required = false) MultipartFile file) throws IOException {
+
+
+        SousFamille sousFamille = objectMapper.readValue(sousfamilleData, SousFamille.class);
+
+
+        Long idFamille = (sousFamille.getFamille() != null)
+                ? sousFamille.getFamille().getId_famille()
+                : null;
+
+        if (idFamille == null) {
+            throw new EntityNotFoundException("L'idFamille est obligatoire dans la requête");
+        }
+
+
+        SousFamille saved = sousFamilleService.saveSousFamille(sousFamille, file, idFamille);
+
+        return ResponseEntity.ok(saved.getId_sousFamille());
     }
 
 
@@ -56,33 +77,7 @@ public class SousFamilleController {
         }
     }
 
-    @GetMapping("/byFamille/{id}")
-    public ResponseEntity<?> getSousFamilleByFamilleId(@PathVariable Long id) {
-        Famille famille = familleService.getFamilleByID(id);
-        if (famille!=null) {
-            List<SousFamille> sousFamilleList = sousFamilleService.getSousFamillesByFamilleId(id);
-            if (sousFamilleList != null) {
-                return new ResponseEntity<>(sousFamilleList, HttpStatus.OK);
-            }
-        }
-        return new ResponseEntity<>("This sous famille doesn't exist", HttpStatus.NOT_FOUND);
-    }
-
-    @GetMapping("/byNom/{nom}")
-    public ResponseEntity<?> getSousFamilleByNom(@PathVariable String nom ) {
-        SousFamille sousFamille = sousFamilleService.getSousFamilleByNom(nom);
-        if (sousFamille!=null) {
-            return new ResponseEntity<>(sousFamille, HttpStatus.OK);
-        }
-        return new ResponseEntity<>("This sous famille doesn't exist", HttpStatus.NOT_FOUND);
-    }
-
-    @GetMapping(path = "/image/{fileName}", produces = IMAGE_JPEG_VALUE)
-    public byte[] getProfileImage( @PathVariable("fileName") String fileName) throws IOException {
-        return Files.readAllBytes(Paths.get("uploads/sousFamilles/" + fileName));
-    }
-
-    @PutMapping(value = "/{id}", consumes = "multipart/form-data")
+   @PutMapping(value = "/{id}", consumes = "multipart/form-data")
     public ResponseEntity<SousFamille> updateSousFamille(
             @PathVariable Long id,
             @RequestPart("sousfamilleData") String sousfamilleData,
@@ -91,7 +86,7 @@ public class SousFamilleController {
 
         SousFamille dto = objectMapper.readValue(sousfamilleData, SousFamille.class);
 
-        SousFamille updated = familleService.updateSousFamille(id, dto, file);
+        SousFamille updated = sousFamilleService.updateSousFamille(id, dto, file);
         return ResponseEntity.ok(updated);
     }
 }

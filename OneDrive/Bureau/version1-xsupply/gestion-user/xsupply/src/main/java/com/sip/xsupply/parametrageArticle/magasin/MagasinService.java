@@ -51,11 +51,5 @@ public class MagasinService {
         }
     }
 
-    public Magasin getMagasinByNom(String nom) {
-        return magasinRepository.findByNom(nom);
-    }
 
-   public Magasin getMagasinPrincipal(){
-        return magasinRepository.findByTypeMagasin(TypeMagasin.PRINCIPAL);
-    }
 }

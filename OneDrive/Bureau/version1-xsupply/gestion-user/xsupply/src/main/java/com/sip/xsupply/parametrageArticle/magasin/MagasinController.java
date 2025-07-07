@@ -1,8 +1,5 @@
 package com.sip.xsupply.parametrageArticle.magasin;
 
-
-
-
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -63,21 +60,5 @@ public class MagasinController {
         }
     }
 
-    @GetMapping("/byNom/{nom}")
-    public ResponseEntity<?>  getMagasinByNom(@PathVariable String nom ) {
-        Magasin magasin = magasinService.getMagasinByNom(nom);
-        if (magasin != null) {
-            return new ResponseEntity<>(magasin, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Magasin not found", HttpStatus.NOT_FOUND);
-        }    }
 
-    @GetMapping("/principal")
-    public ResponseEntity<?> getMagasinPrincipal() {
-        Magasin magasin = magasinService.getMagasinPrincipal();
-        if (magasin != null) {
-            return new ResponseEntity<>(magasin, HttpStatus.OK);
-        } else {
-            return new ResponseEntity<>("Magasin not found", HttpStatus.NOT_FOUND);
-        }    }
 }

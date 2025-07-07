@@ -1,0 +1,81 @@
+# Docker Compose 
+version: '3.3'
+
+# Define servicesss
+services:
+  # Backend service
+  logistika-3d-back:
+    image: logistika-3d_back
+    ports:
+      - "10100:10100" 
+    container_name: logistika-3d_back_cont
+    restart: always
+    depends_on:
+      - xsupplydb
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://xsupplydb:3306/logistika-3d-db?useSSL=false&serverTimezone=UTC&useLegacyDatetimeCode=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: xsupp2
+      SPRING_DATASOURCE_PASSWORD: XsuPmlN19HJL
+    volumes:
+      - logistika-3d_uploads:/app/uploads
+    networks:
+      - logistika-3d_network
+
+     
+
+  # Frontend Service 
+  logistika-3d-front:
+    image: logistika-3d_front
+    container_name: logistika-3d_front_cont
+    ports:
+      - "10101:80" 
+    restart: always
+    depends_on:
+      - logistika-3d-back
+    networks:
+      - logistika-3d_network
+
+
+  # Database Service (Mysql)
+  xsupplydb:
+    image: mysql:latest
+    container_name: logistika-3d_bd_cont
+    volumes:
+      - logistika-3d_data:/var/lib/mysql 
+    restart: always
+    environment:
+      MYSQL_DATABASE: logistika-3d-db
+      MYSQL_USER: xsupp2
+      MYSQL_PASSWORD: XsuPmlN19HJL
+      MYSQL_ROOT_PASSWORD: Root125Xsupp
+    networks:
+      - logistika-3d_network
+
+
+  # Database Service (Mysql)
+  phpmyadmin2:
+    image: phpmyadmin
+    container_name: logistika-3d_pmadmin_cont
+    restart: always
+    depends_on:
+      - xsupplydb
+    ports:
+      - 10102:80
+    environment:
+      - PMA_ARBITRARY=1
+    networks:
+      - logistika-3d_network
+
+
+# Volumes to be created to persist data  
+volumes:
+  #bd
+  logistika-3d_data:
+  #uploads
+  logistika-3d_uploads:
+# Networks to be created to facilitate communication between containers
+networks:
+  logistika-3d_network:
+  
+
+
